@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonn Access Map</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  body { margin: 0; font: 16px system-ui, sans-serif; }
+  #map { position: absolute; inset: 0; }
+  #panel { position: absolute; top: 12px; right: 12px; z-index: 1000; background: #fff;
+           padding: 12px 14px; border-radius: 8px; box-shadow: 0 1px 6px #0004; }
+  select { font: inherit; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <label>Wheelchair access
+    <select id="filter">
+      <option value="">all</option><option>yes</option><option>limited</option>
+      <option>no</option><option>unknown</option>
+    </select>
+  </label>
+  <div id="legend"></div>
+  <div id="count" role="status"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const colours = { yes: "#0072b2", limited: "#e69f00", no: "#d55e00", unknown: "#777777" };
+const map = L.map("map").setView([50.7323, 7.1015], 14);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19, attribution: "&copy; OpenStreetMap contributors",
+}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+const filter = document.getElementById("filter");
+const count = document.getElementById("count");
+
+for (const [name, colour] of Object.entries(colours)) {
+  const row = document.createElement("div");
+  const dot = document.createElement("span");
+  dot.className = "dot";
+  dot.style.background = colour;
+  row.append(dot, name);
+  document.getElementById("legend").append(row);
+}
+
+let latest = 0; // ignore answers that arrive after a newer request
+async function refresh() {
+  const request = ++latest;
+  const query = new URLSearchParams({ bbox: map.getBounds().toBBoxString(), limit: 1000 });
+  if (filter.value) query.set("wheelchair", filter.value);
+  const response = await fetch("/places?" + query);
+  if (request !== latest) return;
+  if (!response.ok) { count.textContent = "Could not load places"; return; }
+  const { features } = await response.json();
+  layer.clearLayers();
+  for (const { geometry, properties } of features) {
+    const [lon, lat] = geometry.coordinates;
+    const text = document.createElement("span"); // textContent keeps map data from running as HTML
+    text.textContent = `${properties.name ?? "Unnamed"} (${properties.kind}): ${properties.wheelchair}`;
+    L.circleMarker([lat, lon], {
+      radius: 7, weight: 1, color: "#fff", fillOpacity: 0.9, fillColor: colours[properties.wheelchair],
+    }).bindPopup(text).addTo(layer);
+  }
+  count.textContent = `${features.length} places shown`;
+}
+map.on("moveend", refresh);
+filter.addEventListener("change", refresh);
+refresh();
+</script>
+</body>
+</html>

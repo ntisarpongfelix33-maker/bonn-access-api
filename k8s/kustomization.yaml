@@ -1,0 +1,18 @@
+# Everything here is applied together with: kubectl apply -k k8s
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bonn-access
+resources:
+  - namespace.yaml
+  - database.yaml
+  - load-job.yaml
+  - api.yaml
+# Local development password only. In a real cluster this would come from a
+# secret manager and never be stored in Git.
+secretGenerator:
+  - name: database
+    literals:
+      - POSTGRES_USER=bonn
+      - POSTGRES_PASSWORD=bonn
+      - POSTGRES_DB=bonn
+      - DATABASE_URL=postgresql://bonn:bonn@database:5432/bonn

@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: database
+spec:
+  clusterIP: None # headless: the name points straight at the database pod
+  selector: { app: database }
+  ports:
+    - port: 5432
+---
+# A StatefulSet keeps the same disk when the pod is replaced.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: database
+spec:
+  serviceName: database
+  replicas: 1
+  selector:
+    matchLabels: { app: database }
+  template:
+    metadata:
+      labels: { app: database }
+    spec:
+      containers:
+        - name: postgis
+          image: postgis/postgis:16-3.4
+          envFrom:
+            - secretRef: { name: database }
+          env:
+            # A new disk can contain "lost+found", so use an empty subfolder.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "bonn"]
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: { storage: 1Gi }

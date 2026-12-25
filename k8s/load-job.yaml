@@ -1,0 +1,18 @@
+# Runs once to create the table and load the sample data.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: load-places
+spec:
+  backoffLimit: 6 # retry while the database is still starting
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: loader
+          image: bonn-access-api:dev
+          command: ["python", "-m", "app.load", "data/sample_places.geojson"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: { name: database, key: DATABASE_URL }
