@@ -18,7 +18,7 @@ docker compose up --build
 
 Then open the map at <http://localhost:8000> and the API documentation at <http://localhost:8000/docs>.
 
-This starts with 60 **invented demo places**. To use real OpenStreetMap data:
+This starts with 1000 **places**. To use real OpenStreetMap data:
 
 ```bash
 python scripts/fetch_osm.py
