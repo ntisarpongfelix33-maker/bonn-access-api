@@ -5,6 +5,7 @@ It serves OpenStreetMap data from PostGIS through a REST API, with a web map on 
 
 [![CI](https://github.com/ntisarpongfelix33-maker/bonn-access-api/actions/workflows/ci.yml/badge.svg)](https://github.com/ntisarpongfelix33-maker/bonn-access-api/actions/workflows/ci.yml)
 
+![Map of wheelchair access in Bonn](screenshot.png)
 **Stack:** Python (FastAPI), PostgreSQL with PostGIS, Leaflet, Docker, Kubernetes, GitHub Actions
 
 ## Run it

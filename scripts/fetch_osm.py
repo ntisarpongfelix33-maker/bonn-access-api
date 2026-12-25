@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-URL = "https://overpass-api.de/api/interpreter"
+URL = "https://overpass.private.coffee/api/interpreter"
 OUTPUT = Path("data/bonn_places.geojson")
 KINDS = "cafe|restaurant|toilets|library|pharmacy|doctors|bank|cinema|theatre"
 QUERY = f"""
